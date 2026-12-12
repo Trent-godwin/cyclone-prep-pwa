@@ -218,6 +218,10 @@
   let directorySearch = '';
   let directoryRegion = 'All';
   let flashlightMode = null;
+  let rearTorchStream = null;
+  let rearTorchTrack = null;
+  let rearTorchOn = false;
+  let rearTorchStarting = false;
   let wakeLock = null;
   let toastTimer = null;
 
@@ -243,10 +247,9 @@
 
   const flashlightRedBtn = document.getElementById('flashlight-red-btn');
   const flashlightWhiteBtn = document.getElementById('flashlight-white-btn');
+  const flashlightRearBtn = document.getElementById('flashlight-rear-btn');
   const flashlightOverlay = document.getElementById('flashlight-overlay');
   const flashlightModeLabel = document.getElementById('flashlight-mode-label');
-  const flashlightSwitchBtn = document.getElementById('flashlight-switch-btn');
-  const flashlightCloseBtn = document.getElementById('flashlight-close-btn');
 
   const quickDialList = document.getElementById('quick-dial-list');
   const toggleEditNumbersBtn = document.getElementById('toggle-edit-numbers-btn');
@@ -468,6 +471,11 @@
       panel.classList.toggle('active', active);
       panel.hidden = !active;
     });
+
+    // Never leave the rear camera LED running outside Storm Mode
+    if (tabId !== 'storm' && rearTorchOn) {
+      stopRearTorch();
+    }
   }
 
   // Prep Checklists
@@ -859,7 +867,7 @@
 
   function openFlashlight(mode) {
     flashlightMode = mode;
-    flashlightOverlay.classList.remove('mode-red', 'mode-white', 'hud-hidden');
+    flashlightOverlay.classList.remove('mode-red', 'mode-white');
     flashlightOverlay.classList.add(mode === 'red' ? 'mode-red' : 'mode-white');
     flashlightModeLabel.textContent = mode === 'red' ? 'RED NIGHT LIGHT' : 'WHITE MAX LIGHT';
     flashlightOverlay.hidden = false;
@@ -869,7 +877,78 @@
   function closeFlashlight() {
     flashlightMode = null;
     flashlightOverlay.hidden = true;
-    releaseWakeLock();
+    if (!rearTorchOn) releaseWakeLock();
+  }
+
+  // Rear camera LED torch (Android Chrome only)
+  function setRearTorchButtonState(on) {
+    flashlightRearBtn.classList.toggle('active', on);
+    flashlightRearBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    flashlightRearBtn.textContent = on ? 'Rear Flashlight* (ON)' : 'Rear Flashlight*';
+  }
+
+  function stopRearTorch() {
+    if (rearTorchTrack) {
+      rearTorchTrack.applyConstraints({ advanced: [{ torch: false }] }).catch(() => {});
+      rearTorchTrack.stop();
+      rearTorchTrack = null;
+    }
+    if (rearTorchStream) {
+      rearTorchStream.getTracks().forEach((track) => track.stop());
+      rearTorchStream = null;
+    }
+    rearTorchOn = false;
+    setRearTorchButtonState(false);
+    if (!flashlightMode) releaseWakeLock();
+  }
+
+  async function toggleRearTorch() {
+    if (rearTorchOn) {
+      stopRearTorch();
+      return;
+    }
+    if (rearTorchStarting) return;
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      showToast("Rear LED torch isn't supported on this browser — use White Light instead");
+      return;
+    }
+
+    rearTorchStarting = true;
+    let stream = null;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'environment' }
+      });
+      const track = stream.getVideoTracks()[0];
+      const capabilities = track && track.getCapabilities ? track.getCapabilities() : {};
+      if (!track || !capabilities.torch) {
+        stream.getTracks().forEach((t) => t.stop());
+        showToast("Rear LED torch isn't supported on this browser — use White Light instead");
+        return;
+      }
+
+      await track.applyConstraints({ advanced: [{ torch: true }] });
+
+      rearTorchStream = stream;
+      rearTorchTrack = track;
+      rearTorchOn = true;
+      track.addEventListener('ended', () => {
+        if (rearTorchTrack === track) stopRearTorch();
+      });
+      setRearTorchButtonState(true);
+      requestWakeLock();
+    } catch {
+      // Permission denied or torch unavailable — clean up and fall back gracefully
+      if (stream) stream.getTracks().forEach((t) => t.stop());
+      rearTorchStream = null;
+      rearTorchTrack = null;
+      rearTorchOn = false;
+      setRearTorchButtonState(false);
+      showToast("Rear LED torch isn't supported on this browser — use White Light instead");
+    } finally {
+      rearTorchStarting = false;
+    }
   }
 
   // Storm Mode: Quick Dial & Radio
@@ -1229,20 +1308,10 @@
 
   flashlightRedBtn.addEventListener('click', () => openFlashlight('red'));
   flashlightWhiteBtn.addEventListener('click', () => openFlashlight('white'));
+  flashlightRearBtn.addEventListener('click', toggleRearTorch);
 
-  flashlightSwitchBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    openFlashlight(flashlightMode === 'red' ? 'white' : 'red');
-  });
-
-  flashlightCloseBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
+  flashlightOverlay.addEventListener('click', () => {
     closeFlashlight();
-  });
-
-  flashlightOverlay.addEventListener('click', (e) => {
-    if (e.target.closest('button')) return;
-    flashlightOverlay.classList.toggle('hud-hidden');
   });
 
   toggleEditNumbersBtn.addEventListener('click', () => {
@@ -1473,7 +1542,7 @@
   window.addEventListener('online', updateConnectionStatus);
   window.addEventListener('offline', updateConnectionStatus);
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && flashlightMode) {
+    if (document.visibilityState === 'visible' && (flashlightMode || rearTorchOn)) {
       requestWakeLock();
     }
   });

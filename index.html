@@ -204,7 +204,11 @@
             <button id="flashlight-white-btn" type="button" class="btn btn-flashlight-white">
               White Light
             </button>
+            <button id="flashlight-rear-btn" type="button" class="btn btn-flashlight-rear" aria-pressed="false">
+              Rear Flashlight*
+            </button>
           </div>
+          <p class="flashlight-note">* Rear LED flashlight is supported on Android Chrome only; iPhone/Safari users can use White Light.</p>
         </div>
 
         <div class="card">
@@ -832,11 +836,7 @@
   <div id="flashlight-overlay" class="flashlight-overlay" hidden role="dialog" aria-modal="true" aria-label="Screen flashlight">
     <div class="flashlight-hud">
       <span id="flashlight-mode-label" class="flashlight-label">RED NIGHT LIGHT</span>
-      <div class="flashlight-hud-actions">
-        <button id="flashlight-switch-btn" type="button" class="btn btn-overlay">Switch Color</button>
-        <button id="flashlight-close-btn" type="button" class="btn btn-overlay btn-overlay-close">Turn Off</button>
-      </div>
-      <p class="flashlight-hint">Tap anywhere on screen to hide/show controls</p>
+      <p class="flashlight-hint">Tap Anywhere to Close</p>
     </div>
   </div>
 
