@@ -487,10 +487,10 @@
           <div id="directory-list" class="directory-list"></div>
         </div>
 
-        <!-- Offline Emergency Radio Frequencies & Numbers Card -->
+        <!-- Separate NT Emergency Quick-Dial Card -->
         <div class="card">
-          <h3 class="section-title">NT Emergency Radio &amp; Numbers</h3>
-          <p class="muted">Darwin, Palmerston &amp; Rural offline card</p>
+          <h3 class="section-title">NT Emergency Numbers</h3>
+          <p class="muted">Tap to call &bull; Darwin, Palmerston &amp; Rural</p>
 
           <div class="nt-numbers-grid">
             <a class="dial-card priority" href="tel:000">
@@ -506,24 +506,105 @@
               <span class="dial-number">131 444</span>
             </a>
           </div>
+        </div>
 
-          <div class="nt-radio-block">
-            <div class="nt-radio-primary">
-              <span class="nt-radio-badge">Primary Broadcaster</span>
-              <div class="nt-radio-row">
-                <strong>ABC Radio Darwin</strong>
+        <!-- Radio Stations Card -->
+        <div class="card">
+          <h3 class="section-title">Radio Stations</h3>
+          <p class="muted">Darwin &amp; Palmerston live streams and FM frequencies</p>
+
+          <div class="radio-stations-list">
+            <!-- 1. Pinned Top Item — Emergency Broadcaster -->
+            <a
+              class="radio-station-card featured"
+              href="https://www.abc.net.au/listen/live/darwin"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <div class="radio-station-top">
+                <span class="emergency-broadcaster-badge">EMERGENCY BROADCASTER</span>
+                <span class="listen-live-tag">Listen Live &#8599;</span>
+              </div>
+              <div class="radio-station-main">
+                <strong class="radio-station-name">ABC Radio Darwin</strong>
                 <span class="radio-freq">105.7 FM</span>
               </div>
-            </div>
-            <p class="nt-radio-others-label">Other Darwin / Palmerston Emergency Broadcast Stations:</p>
-            <div class="nt-station-chips">
-              <span class="station-chip">Mix 104.9 FM</span>
-              <span class="station-chip">Hot 100.1 FM</span>
-              <span class="station-chip">Darwin's 97.7 FM</span>
-              <span class="station-chip">Territory FM 104.1 FM</span>
-              <span class="station-chip">Radio Larrakia 94.5 FM</span>
-            </div>
+              <span class="radio-station-sub">Official NT Emergency Broadcaster</span>
+            </a>
+
+            <!-- 2. Other Local Darwin & Palmerston Radio Stations -->
+            <p class="nt-radio-others-label">Other Local Darwin &amp; Palmerston Stations</p>
+
+            <a
+              class="radio-station-card"
+              href="https://www.mix1049.com.au/listen/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <div class="radio-station-main">
+                <strong class="radio-station-name">Mix 104.9 FM</strong>
+                <span class="radio-freq">104.9 FM</span>
+              </div>
+              <span class="listen-live-tag">Listen Live &#8599;</span>
+            </a>
+
+            <a
+              class="radio-station-card"
+              href="https://www.hot100fm.com.au/listen/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <div class="radio-station-main">
+                <strong class="radio-station-name">Hot 100.1 FM</strong>
+                <span class="radio-freq">100.1 FM</span>
+              </div>
+              <span class="listen-live-tag">Listen Live &#8599;</span>
+            </a>
+
+            <a
+              class="radio-station-card"
+              href="https://territoryfm.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <div class="radio-station-main">
+                <strong class="radio-station-name">Territory FM 104.1 FM</strong>
+                <span class="radio-freq">104.1 FM</span>
+              </div>
+              <span class="listen-live-tag">Listen Live &#8599;</span>
+            </a>
+
+            <a
+              class="radio-station-card"
+              href="https://www.firstnationsradio.org/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <div class="radio-station-main">
+                <strong class="radio-station-name">Radio Larrakia 94.5 FM (First Nations Radio)</strong>
+                <span class="radio-freq">94.5 FM</span>
+              </div>
+              <span class="listen-live-tag">Listen Live &#8599;</span>
+            </a>
+
+            <a
+              class="radio-station-card"
+              href="https://www.darwinfm.com.au/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <div class="radio-station-main">
+                <strong class="radio-station-name">Darwin&apos;s 97.7 FM</strong>
+                <span class="radio-freq">97.7 FM</span>
+              </div>
+              <span class="listen-live-tag">Listen Live &#8599;</span>
+            </a>
           </div>
+
+          <!-- 3. Offline Reminder Note -->
+          <p class="radio-offline-note">
+            If mobile data or NBN drops out, tune a battery-powered or car FM radio directly to 105.7 FM (ABC Radio Darwin) for official cyclone warnings.
+          </p>
         </div>
       </section>
 

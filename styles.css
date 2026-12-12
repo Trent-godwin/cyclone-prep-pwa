@@ -795,57 +795,99 @@ textarea:focus {
   margin-top: 12px;
 }
 
-.nt-radio-block {
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--border);
-}
-
-.nt-radio-primary {
-  background: var(--surface-elevated);
-  border: 1px solid rgba(56, 189, 248, 0.35);
-  border-radius: 10px;
-  padding: 10px 12px;
-}
-
-.nt-radio-badge {
-  display: inline-block;
-  font-size: 0.7rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--info);
-  margin-bottom: 4px;
-}
-
-.nt-radio-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 0.94rem;
-}
-
 .nt-radio-others-label {
-  margin: 10px 0 6px;
+  margin: 6px 0 0;
   font-size: 0.8rem;
   color: var(--text-muted);
 }
 
-.nt-station-chips {
+.radio-stations-list {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
 }
 
-.station-chip {
-  font-size: 0.78rem;
-  font-weight: 600;
-  padding: 4px 10px;
-  border-radius: 999px;
+.radio-station-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
   background: var(--surface-elevated);
   border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 11px 12px;
+  text-decoration: none;
   color: var(--text);
+  min-height: 52px;
+}
+
+.radio-station-card:active {
+  border-color: var(--accent);
+}
+
+.radio-station-card.featured {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+  border-color: rgba(245, 158, 11, 0.55);
+  background: linear-gradient(180deg, rgba(245, 158, 11, 0.12), var(--surface-elevated));
+}
+
+.radio-station-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.emergency-broadcaster-badge {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #090b0f;
+}
+
+.radio-station-main {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex: 1;
+  flex-wrap: wrap;
+}
+
+.radio-station-name {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.radio-station-sub {
+  font-size: 0.79rem;
+  color: #fde68a;
+}
+
+.listen-live-tag {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--info);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.radio-offline-note {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(56, 189, 248, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  color: var(--text-muted);
+  font-size: 0.8rem;
 }
 
 .directory-controls {

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cyclone-ready-v6';
+const CACHE_NAME = 'cyclone-ready-v7';
 const ASSETS = [
   './',
   './index.html',
