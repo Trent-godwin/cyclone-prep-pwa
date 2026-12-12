@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#090b0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="CycloneReady">
+  <title>Cyclone Ready — Offline Emergency PWA</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <img src="./icon.svg" alt="" class="brand-icon" width="28" height="28">
+        <div>
+          <h1 class="brand-title">Cyclone Ready</h1>
+          <p class="brand-subtitle">Local-first emergency toolkit</p>
+        </div>
+      </div>
+      <div id="status-badge" class="status-badge" aria-live="polite">
+        <span class="status-dot"></span>
+        <span id="status-text">Checking...</span>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- TAB 1: PREP CHECKLISTS -->
+      <section id="tab-prep" class="tab-panel active" aria-labelledby="nav-prep">
+        <div class="card progress-card">
+          <div class="progress-header">
+            <div>
+              <h2 class="section-title">Preparation Progress</h2>
+              <p id="overall-progress-label" class="muted">0 of 0 completed</p>
+            </div>
+            <button id="reset-checklists-btn" type="button" class="btn btn-danger-outline btn-sm">
+              Reset
+            </button>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="overall-progress-bar-wrap">
+            <div id="overall-progress-fill" class="progress-fill"></div>
+          </div>
+        </div>
+
+        <div class="segmented-control" role="tablist" aria-label="Checklist phases">
+          <button type="button" class="segment-btn active" data-checklist="watch" role="tab" aria-selected="true">
+            Watch (48h)
+          </button>
+          <button type="button" class="segment-btn" data-checklist="warning" role="tab" aria-selected="false">
+            Warning (24h)
+          </button>
+          <button type="button" class="segment-btn" data-checklist="grabbag" role="tab" aria-selected="false">
+            Grab Bag
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="checklist-meta">
+            <div>
+              <h3 id="checklist-heading" class="card-title">Watch (48h)</h3>
+              <p id="checklist-sub-progress" class="muted">0 / 0 done</p>
+            </div>
+            <button id="reset-active-list-btn" type="button" class="btn btn-ghost btn-sm">
+              Reset List
+            </button>
+          </div>
+          <div class="progress-track progress-track-sm">
+            <div id="list-progress-fill" class="progress-fill"></div>
+          </div>
+
+          <ul id="checklist-items" class="checklist"></ul>
+
+          <form id="add-checklist-form" class="inline-form">
+            <input
+              id="new-checklist-item"
+              type="text"
+              placeholder="Add custom checklist item..."
+              maxlength="120"
+              autocomplete="off"
+              aria-label="New checklist item"
+            >
+            <button type="submit" class="btn btn-primary">Add</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB 2: SUPPLY CALC -->
+      <section id="tab-calc" class="tab-panel" aria-labelledby="nav-calc" hidden>
+        <div class="card">
+          <div class="card-header-row">
+            <div>
+              <h2 class="section-title">Household &amp; Duration</h2>
+              <p class="muted">Saved automatically offline</p>
+            </div>
+            <button id="calc-reset-btn" type="button" class="btn btn-ghost btn-sm">Defaults</button>
+          </div>
+
+          <div class="calc-inputs-grid">
+            <label class="field-group">
+              <span class="field-label">Adults</span>
+              <input id="calc-adults" type="number" min="0" max="50" step="1" inputmode="numeric">
+            </label>
+            <label class="field-group">
+              <span class="field-label">Children</span>
+              <input id="calc-children" type="number" min="0" max="50" step="1" inputmode="numeric">
+            </label>
+            <label class="field-group">
+              <span class="field-label">Dogs / Pets</span>
+              <input id="calc-pets" type="number" min="0" max="30" step="1" inputmode="numeric">
+            </label>
+            <label class="field-group">
+              <span class="field-label">Snack Buffer (packs)</span>
+              <input id="calc-snacks" type="number" min="0" max="200" step="1" inputmode="numeric">
+            </label>
+          </div>
+
+          <div class="days-block">
+            <div class="days-header">
+              <span class="field-label">Days of Self-Sufficiency</span>
+              <div class="days-presets" role="group" aria-label="Quick day presets">
+                <button type="button" class="pill-btn calc-day-btn" data-days="3">3 Days</button>
+                <button type="button" class="pill-btn calc-day-btn" data-days="5">5 Days</button>
+                <button type="button" class="pill-btn calc-day-btn" data-days="7">7 Days</button>
+              </div>
+            </div>
+            <input id="calc-days" type="number" min="1" max="30" step="1" inputmode="numeric" aria-label="Days of self-sufficiency">
+          </div>
+
+          <div class="gen-toggle-row">
+            <label class="switch-label" for="calc-gen-enabled">
+              <span>
+                <strong>Generator Fuel Estimate</strong>
+                <span class="muted block-sub">Optional inverter generator calculation</span>
+              </span>
+              <input id="calc-gen-enabled" type="checkbox" class="toggle-checkbox">
+            </label>
+          </div>
+
+          <div id="calc-gen-fields" class="calc-gen-fields">
+            <div class="form-row">
+              <label class="field-group">
+                <span class="field-label">Generator Size (Watts)</span>
+                <input id="calc-gen-watts" type="number" min="500" max="15000" step="100" inputmode="numeric">
+              </label>
+              <label class="field-group">
+                <span class="field-label">Run Hours / Day</span>
+                <input id="calc-gen-hours" type="number" min="1" max="24" step="0.5" inputmode="decimal">
+              </label>
+            </div>
+            <div class="gen-presets">
+              <button type="button" class="pill-btn calc-gen-preset" data-watts="2000" data-hours="6">2000W &bull; 6h</button>
+              <button type="button" class="pill-btn calc-gen-preset" data-watts="2800" data-hours="7">2800W &bull; 7h</button>
+              <button type="button" class="pill-btn calc-gen-preset" data-watts="3500" data-hours="8">3500W &bull; 8h</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header-row">
+            <div>
+              <h2 class="section-title">Supply Targets</h2>
+              <p id="calc-summary-subtitle" class="muted">Calculated for 6 people &amp; 1 pet over 5 days</p>
+            </div>
+          </div>
+
+          <div id="calc-targets-list" class="targets-list"></div>
+
+          <button id="push-targets-btn" type="button" class="btn btn-primary push-btn">
+            Push Targets to Prep Checklist
+          </button>
+          <p class="muted push-hint">Adds or updates water and fuel targets in your 48h Watch checklist.</p>
+        </div>
+      </section>
+
+      <!-- TAB 3: STORM MODE -->
+      <section id="tab-storm" class="tab-panel" aria-labelledby="nav-storm" hidden>
+        <div class="alert-banner" role="alert">
+          <div class="alert-icon" aria-hidden="true">!</div>
+          <div>
+            <h2 class="alert-title">EYE OF THE STORM WARNING</h2>
+            <p class="alert-body">
+              Sudden calm does <strong>NOT</strong> mean the cyclone is over. If you are in the eye, violent winds from the opposite direction can strike within minutes. Stay inside your shelter until authorities issue an official all-clear.
+            </p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header-row">
+            <div>
+              <h2 class="section-title">Screen Flashlight</h2>
+              <p class="muted">Red preserves night vision; white maximizes light</p>
+            </div>
+          </div>
+          <div class="flashlight-controls">
+            <button id="flashlight-red-btn" type="button" class="btn btn-flashlight-red">
+              Red Light
+            </button>
+            <button id="flashlight-white-btn" type="button" class="btn btn-flashlight-white">
+              White Light
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header-row">
+            <div>
+              <h2 class="section-title">Quick-Dial Numbers</h2>
+              <p class="muted">Tap to call &bull; Saved offline</p>
+            </div>
+            <button id="toggle-edit-numbers-btn" type="button" class="btn btn-ghost btn-sm">
+              Add / Edit
+            </button>
+          </div>
+
+          <div id="quick-dial-list" class="quick-dial-grid"></div>
+
+          <form id="add-number-form" class="stack-form" hidden>
+            <div class="form-row">
+              <input id="dial-label-input" type="text" placeholder="Label (e.g. Neighbour)" maxlength="40" required>
+              <input id="dial-number-input" type="tel" placeholder="Phone (e.g. 000 or 0412...)" maxlength="24" required>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary btn-sm">Save Number</button>
+              <button id="cancel-number-btn" type="button" class="btn btn-ghost btn-sm">Done</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header-row">
+            <div>
+              <h2 class="section-title">Emergency AM / FM Radio</h2>
+              <p class="muted">Local broadcast stations for battery radios</p>
+            </div>
+            <button id="toggle-edit-radio-btn" type="button" class="btn btn-ghost btn-sm">
+              Add / Edit
+            </button>
+          </div>
+
+          <ul id="radio-list" class="radio-list"></ul>
+
+          <form id="add-radio-form" class="stack-form" hidden>
+            <div class="form-row">
+              <input id="radio-station-input" type="text" placeholder="Station (e.g. ABC Local)" maxlength="40" required>
+              <input id="radio-freq-input" type="text" placeholder="Freq (e.g. 105.7 FM)" maxlength="24" required>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary btn-sm">Save Station</button>
+              <button id="cancel-radio-btn" type="button" class="btn btn-ghost btn-sm">Done</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- LIVE CYCLONE TRACKERS & ALERTS -->
+        <div class="card">
+          <div class="card-header-row">
+            <div>
+              <h2 class="section-title">Live Cyclone Trackers &amp; Alerts</h2>
+              <p class="muted">Official weather, warnings &amp; NT infrastructure</p>
+            </div>
+            <button id="toggle-custom-link-btn" type="button" class="btn btn-primary btn-sm">
+              + Add Custom Link
+            </button>
+          </div>
+
+          <div id="tracker-conn-banner" class="tracker-conn-banner" role="status" aria-live="polite">
+            <span class="tracker-conn-dot" aria-hidden="true"></span>
+            <span id="tracker-conn-text">Checking connection...</span>
+          </div>
+
+          <form id="custom-link-form" class="stack-form custom-link-form" hidden>
+            <div class="form-row">
+              <input id="custom-link-title" type="text" placeholder="Title (e.g. Litchfield Council Alerts)" maxlength="60" required>
+              <input id="custom-link-url" type="text" placeholder="URL (e.g. litchfield.nt.gov.au)" maxlength="250" required>
+            </div>
+            <input id="custom-link-note" type="text" placeholder="Short note (optional — e.g. Local road & bin updates)" maxlength="120">
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary btn-sm">Save Link</button>
+              <button id="cancel-custom-link-btn" type="button" class="btn btn-ghost btn-sm">Cancel</button>
+            </div>
+          </form>
+
+          <div class="tracker-links-grid">
+            <a class="tracker-link-card" href="https://www.bom.gov.au/weather-and-climate/specialised-forecasts-and-observations/tropical-cyclone" target="_blank" rel="noopener noreferrer">
+              <div class="tracker-link-top">
+                <span class="tracker-link-title">BOM Tropical Cyclone Warnings &amp; Track Map</span>
+                <span class="tracker-ext" aria-hidden="true">&#8599;</span>
+              </div>
+              <span class="tracker-link-desc">Official Australian warnings, forecast track maps, and watch/warning zones</span>
+            </a>
+
+            <a class="tracker-link-card" href="https://www.bom.gov.au/products/IDR633.loop.shtml" target="_blank" rel="noopener noreferrer">
+              <div class="tracker-link-top">
+                <span class="tracker-link-title">BOM Darwin Rain Radar (Berrimah 128km / 256km)</span>
+                <span class="tracker-ext" aria-hidden="true">&#8599;</span>
+              </div>
+              <span class="tracker-link-desc">Live radar loops showing rain bands and eye wall structure approaching Darwin &amp; Palmerston</span>
+            </a>
+
+            <a class="tracker-link-card" href="https://www.bom.gov.au/nt/warnings/" target="_blank" rel="noopener noreferrer">
+              <div class="tracker-link-top">
+                <span class="tracker-link-title">BOM Northern Territory Warnings Summary</span>
+                <span class="tracker-ext" aria-hidden="true">&#8599;</span>
+              </div>
+              <span class="tracker-link-desc">All active NT severe weather, flood, and coastal/storm surge warnings</span>
+            </a>
+
+            <a class="tracker-link-card" href="https://www.metoc.navy.mil/jtwc/jtwc.html" target="_blank" rel="noopener noreferrer">
+              <div class="tracker-link-top">
+                <span class="tracker-link-title">Joint Typhoon Warning Center (JTWC)</span>
+                <span class="tracker-ext" aria-hidden="true">&#8599;</span>
+              </div>
+              <span class="tracker-link-desc">US Navy/Air Force Southern Hemisphere tropical cyclone tracking, satellite fixes, and prognostic reasoning</span>
+            </a>
+
+            <a class="tracker-link-card" href="https://securent.nt.gov.au/" target="_blank" rel="noopener noreferrer">
+              <div class="tracker-link-top">
+                <span class="tracker-link-title">SecureNT (NT Government Emergency Alerts)</span>
+                <span class="tracker-ext" aria-hidden="true">&#8599;</span>
+              </div>
+              <span class="tracker-link-desc">Official NT shelter openings, public safety alerts, and &apos;All Clear&apos; announcements</span>
+            </a>
+
+            <a class="tracker-link-card" href="https://roadreport.nt.gov.au/" target="_blank" rel="noopener noreferrer">
+              <div class="tracker-link-top">
+                <span class="tracker-link-title">NT Road Report (Road Closures &amp; Flooding)</span>
+                <span class="tracker-ext" aria-hidden="true">&#8599;</span>
+              </div>
+              <span class="tracker-link-desc">Live highway and local road closures, floodways, and fallen tree hazards</span>
+            </a>
+
+            <a class="tracker-link-card" href="https://www.powerwater.com.au/outages" target="_blank" rel="noopener noreferrer">
+              <div class="tracker-link-top">
+                <span class="tracker-link-title">Power and Water Corporation Outages</span>
+                <span class="tracker-ext" aria-hidden="true">&#8599;</span>
+              </div>
+              <span class="tracker-link-desc">Live Darwin &amp; Palmerston power and water outage map and restoration updates</span>
+            </a>
+
+            <a class="tracker-link-card" href="https://www.windy.com/-12.463/130.846" target="_blank" rel="noopener noreferrer">
+              <div class="tracker-link-top">
+                <span class="tracker-link-title">Windy.com (Darwin Live Wind &amp; Pressure Map)</span>
+                <span class="tracker-ext" aria-hidden="true">&#8599;</span>
+              </div>
+              <span class="tracker-link-desc">Visual wind gusts, barometric pressure, and ECMWF/GFS model comparisons</span>
+            </a>
+          </div>
+
+          <div id="custom-links-section" class="custom-links-section" hidden>
+            <h3 class="custom-links-heading">My Custom Links</h3>
+            <div id="custom-links-list" class="tracker-links-grid"></div>
+          </div>
+        </div>
+
+        <!-- OFFLINE BOM CYCLONE CATEGORY & WIND SPEED CHART -->
+        <details id="wind-guide-card" class="card wind-guide-card">
+          <summary class="wind-guide-summary">
+            <div>
+              <h2 class="section-title">Offline BOM Cyclone Category &amp; Wind Guide</h2>
+              <p class="muted">Australian Categories 1&ndash;5 for interpreting ABC 105.7 FM updates</p>
+            </div>
+            <span class="wind-chevron" aria-hidden="true">&#9662;</span>
+          </summary>
+
+          <div class="wind-table-wrap">
+            <table class="wind-table">
+              <thead>
+                <tr>
+                  <th>Cat</th>
+                  <th>Max Mean Wind</th>
+                  <th>Strongest Gusts</th>
+                  <th>Typical Structural &amp; Tree Damage</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="cat-pill cat-1">Cat 1</span></td>
+                  <td>63&ndash;88 km/h</td>
+                  <td>&lt; 125 km/h</td>
+                  <td>Negligible house damage. Damage to some crops, trees, and caravans; small craft may drag moorings.</td>
+                </tr>
+                <tr>
+                  <td><span class="cat-pill cat-2">Cat 2</span></td>
+                  <td>89&ndash;117 km/h</td>
+                  <td>125&ndash;164 km/h</td>
+                  <td>Minor house damage; significant damage to signs, trees, and caravans. Heavy crop damage; power failure risk.</td>
+                </tr>
+                <tr>
+                  <td><span class="cat-pill cat-3">Cat 3</span></td>
+                  <td>118&ndash;159 km/h</td>
+                  <td>165&ndash;224 km/h</td>
+                  <td><strong>Severe:</strong> Some roof and structural damage; some caravans destroyed; power failures likely.</td>
+                </tr>
+                <tr>
+                  <td><span class="cat-pill cat-4">Cat 4</span></td>
+                  <td>160&ndash;199 km/h</td>
+                  <td>225&ndash;279 km/h</td>
+                  <td><strong>Severe:</strong> Significant roofing loss &amp; structural damage; dangerous airborne debris; widespread power loss.</td>
+                </tr>
+                <tr>
+                  <td><span class="cat-pill cat-5">Cat 5</span></td>
+                  <td>&gt; 200 km/h</td>
+                  <td>&gt; 280 km/h</td>
+                  <td><strong>Severe:</strong> Extremely dangerous widespread destruction; roofs torn off, major structural failure &amp; utility loss.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+
+        <!-- LOCAL DIRECTORY (DARWIN, PALMERSTON & RURAL) -->
+        <div class="directory-divider">
+          <h2 class="directory-heading">Local Directory &mdash; Darwin, Palmerston &amp; Rural</h2>
+          <p class="muted">Pre-loaded offline shelter &amp; broadcast reference</p>
+        </div>
+
+        <!-- Always-Visible Important Shelter Rules Banner -->
+        <div class="rules-banner" role="region" aria-label="Important shelter rules">
+          <h3 class="rules-title">Important Shelter Rules</h3>
+          <ul class="rules-list">
+            <li>Only travel to a public shelter after authorities announce it is open via radio/SecureNT and before destructive winds arrive.</li>
+            <li>No pets allowed inside public emergency shelters (make pet plans early).</li>
+            <li>Bring your own water, food, bedding, medications, and power banks (no meals or beds are supplied).</li>
+          </ul>
+        </div>
+
+        <!-- My Household Shelter Plan -->
+        <div class="card">
+          <div class="card-header-row">
+            <div>
+              <h3 class="section-title">My Household Shelter Plan</h3>
+              <p class="muted">Saved offline &bull; Type or tap any shelter below</p>
+            </div>
+          </div>
+          <div class="stack-form">
+            <label class="field-group">
+              <span class="field-label">Primary Shelter Choice</span>
+              <input id="shelter-primary-input" type="text" placeholder="e.g. Palmerston College (Rosebery Campus)" maxlength="120" autocomplete="off">
+            </label>
+            <label class="field-group">
+              <span class="field-label">Backup Shelter Choice</span>
+              <input id="shelter-backup-input" type="text" placeholder="e.g. Marrara Indoor Sports Stadium" maxlength="120" autocomplete="off">
+            </label>
+            <label class="field-group">
+              <span class="field-label">Household Notes (pet plan, route, keys)</span>
+              <textarea id="shelter-notes-input" rows="2" placeholder="e.g. Pets staying in internal laundry; leave before Cat 2 winds..." maxlength="300"></textarea>
+            </label>
+          </div>
+        </div>
+
+        <!-- Search / Filter + Shelters by Region -->
+        <div class="card">
+          <div class="card-header-row">
+            <div>
+              <h3 class="section-title">Emergency &amp; Car Park Shelters</h3>
+              <p id="directory-count-label" class="muted">14 locations loaded offline</p>
+            </div>
+          </div>
+
+          <div class="directory-controls">
+            <input
+              id="directory-search-input"
+              type="search"
+              placeholder="Search by suburb, name, or address (e.g. Marrara, Humpty Doo)..."
+              maxlength="80"
+              autocomplete="off"
+              aria-label="Filter shelters by suburb or region"
+            >
+            <div class="filter-pills" role="group" aria-label="Filter shelters by region">
+              <button type="button" class="pill-btn directory-region-btn active" data-region="All">All Regions</button>
+              <button type="button" class="pill-btn directory-region-btn" data-region="Palmerston & Rural">Palmerston &amp; Rural</button>
+              <button type="button" class="pill-btn directory-region-btn" data-region="Darwin Suburbs">Darwin Suburbs</button>
+              <button type="button" class="pill-btn directory-region-btn" data-region="Darwin City">Darwin City</button>
+            </div>
+          </div>
+
+          <div class="carpark-notice">
+            <strong>Undercover Car Park Shelters:</strong> Not staffed, no amenities, and vehicles/pets cannot be left unattended.
+          </div>
+
+          <div id="directory-list" class="directory-list"></div>
+        </div>
+
+        <!-- Offline Emergency Radio Frequencies & Numbers Card -->
+        <div class="card">
+          <h3 class="section-title">NT Emergency Radio &amp; Numbers</h3>
+          <p class="muted">Darwin, Palmerston &amp; Rural offline card</p>
+
+          <div class="nt-numbers-grid">
+            <a class="dial-card priority" href="tel:000">
+              <span class="dial-label">Life-Threatening Emergency</span>
+              <span class="dial-number">000</span>
+            </a>
+            <a class="dial-card priority" href="tel:132500">
+              <span class="dial-label">NT Emergency Service (Storms, Floods, Cyclones)</span>
+              <span class="dial-number">132 500</span>
+            </a>
+            <a class="dial-card" href="tel:131444">
+              <span class="dial-label">NT Police (Non-Emergency)</span>
+              <span class="dial-number">131 444</span>
+            </a>
+          </div>
+
+          <div class="nt-radio-block">
+            <div class="nt-radio-primary">
+              <span class="nt-radio-badge">Primary Broadcaster</span>
+              <div class="nt-radio-row">
+                <strong>ABC Radio Darwin</strong>
+                <span class="radio-freq">105.7 FM</span>
+              </div>
+            </div>
+            <p class="nt-radio-others-label">Other Darwin / Palmerston Emergency Broadcast Stations:</p>
+            <div class="nt-station-chips">
+              <span class="station-chip">Mix 104.9 FM</span>
+              <span class="station-chip">Hot 100.1 FM</span>
+              <span class="station-chip">Darwin's 97.7 FM</span>
+              <span class="station-chip">Territory FM 104.1 FM</span>
+              <span class="station-chip">Radio Larrakia 94.5 FM</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: LOG & NOTES -->
+      <section id="tab-log" class="tab-panel" aria-labelledby="nav-log" hidden>
+        <div class="card">
+          <h2 class="section-title">Quick Event Stamp</h2>
+          <p class="muted">Tap to record an instant timestamped entry</p>
+          <div class="quick-stamp-grid">
+            <button type="button" class="btn btn-stamp" data-category="Power Outage" data-text="Power went out">
+              Power Out
+            </button>
+            <button type="button" class="btn btn-stamp" data-category="Power Outage" data-text="Power restored">
+              Power Back
+            </button>
+            <button type="button" class="btn btn-stamp" data-category="Generator Fuel" data-text="Generator refueled">
+              Refueled Gen
+            </button>
+            <button type="button" class="btn btn-stamp" data-category="Family Check-in" data-text="Family check-in: Everyone safe">
+              All Safe
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">Add Log Entry</h2>
+          <form id="log-form" class="stack-form">
+            <div class="form-row">
+              <select id="log-category" aria-label="Log category">
+                <option value="Power Outage">Power Outage</option>
+                <option value="Generator Fuel">Generator Fuel</option>
+                <option value="Family Check-in">Family Check-in</option>
+                <option value="Storm Note">Storm Note</option>
+              </select>
+            </div>
+            <textarea
+              id="log-text"
+              rows="2"
+              placeholder="Details (e.g. 10L unleaded added, 15L remaining; messaged Sarah at 14:15)..."
+              maxlength="400"
+              required
+            ></textarea>
+            <button type="submit" class="btn btn-primary">Save Timestamped Log</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header-row">
+            <div>
+              <h2 class="section-title">Timeline</h2>
+              <p id="log-count-label" class="muted">0 entries</p>
+            </div>
+            <div class="header-actions">
+              <button id="export-log-btn" type="button" class="btn btn-ghost btn-sm">Copy</button>
+              <button id="clear-log-btn" type="button" class="btn btn-danger-outline btn-sm">Clear</button>
+            </div>
+          </div>
+
+          <div class="filter-pills" role="group" aria-label="Filter log entries">
+            <button type="button" class="pill-btn active" data-filter="All">All</button>
+            <button type="button" class="pill-btn" data-filter="Power Outage">Power</button>
+            <button type="button" class="pill-btn" data-filter="Generator Fuel">Fuel</button>
+            <button type="button" class="pill-btn" data-filter="Family Check-in">Family</button>
+            <button type="button" class="pill-btn" data-filter="Storm Note">Notes</button>
+          </div>
+
+          <ul id="log-list" class="log-list"></ul>
+        </div>
+      </section>
+
+      <!-- TAB 5: RECOVERY & CLAIMS -->
+      <section id="tab-recovery" class="tab-panel" aria-labelledby="nav-recovery" hidden>
+        <!-- 1. Post-Cyclone Safety & Hazard Checklist -->
+        <div class="card safety-pinned-card">
+          <div class="card-header-row">
+            <div>
+              <h2 class="section-title">Post-Cyclone Safety &amp; Hazard Checklist</h2>
+              <p id="recovery-safety-progress" class="muted">Complete before inspecting damage (0 / 5)</p>
+            </div>
+            <button id="recovery-safety-reset-btn" type="button" class="btn btn-ghost btn-sm">Reset</button>
+          </div>
+          <ul id="recovery-safety-list" class="checklist"></ul>
+        </div>
+
+        <!-- 2. Timestamped Damage & Pre-Storm Comparison Logger -->
+        <div class="card">
+          <div class="card-header-row">
+            <div>
+              <h2 class="section-title">Damage &amp; Pre-Storm Logger</h2>
+              <p id="damage-count-label" class="muted">0 entries stored in IndexedDB</p>
+            </div>
+            <button id="open-damage-form-btn" type="button" class="btn btn-primary btn-sm">
+              + Log Damage Item
+            </button>
+          </div>
+
+          <form id="damage-form" class="damage-form" hidden>
+            <div class="photo-capture-row">
+              <label class="btn btn-ghost photo-btn">
+                <span>Take Photo</span>
+                <input id="damage-camera-input" type="file" accept="image/*" capture="environment" hidden>
+              </label>
+              <label class="btn btn-ghost photo-btn">
+                <span>Choose Gallery</span>
+                <input id="damage-gallery-input" type="file" accept="image/*" hidden>
+              </label>
+            </div>
+
+            <div id="damage-photo-preview-wrap" class="photo-preview-wrap" hidden>
+              <img id="damage-photo-preview" class="photo-preview" alt="Compressed damage preview">
+              <div class="photo-preview-meta">
+                <span id="damage-photo-info" class="muted">Ready</span>
+                <button id="damage-photo-clear-btn" type="button" class="btn btn-ghost btn-sm">Remove Photo</button>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <label class="field-group">
+                <span class="field-label">Category Tag</span>
+                <select id="damage-category">
+                  <option value="Roof & Gutters">Roof &amp; Gutters</option>
+                  <option value="Windows & Doors">Windows &amp; Doors</option>
+                  <option value="Fencing & Yard">Fencing &amp; Yard</option>
+                  <option value="Interior Water Damage">Interior Water Damage</option>
+                  <option value="Vehicle">Vehicle</option>
+                  <option value="Contents/Appliances">Contents/Appliances</option>
+                  <option value="Pre-Storm Baseline Photo">Pre-Storm Baseline Photo</option>
+                </select>
+              </label>
+
+              <label class="field-group">
+                <span class="field-label">Severity Rating</span>
+                <select id="damage-severity">
+                  <option value="Minor">Minor</option>
+                  <option value="Moderate">Moderate</option>
+                  <option value="Severe / Urgent Make-Safe Needed">Severe / Urgent Make-Safe Needed</option>
+                </select>
+              </label>
+            </div>
+
+            <label class="field-group">
+              <span class="field-label">Location / Room</span>
+              <input id="damage-location" type="text" placeholder="e.g. Master bedroom ceiling, Back boundary fence" maxlength="100" required>
+            </label>
+
+            <label class="field-group">
+              <span class="field-label">Damage Notes / Description</span>
+              <textarea id="damage-notes" rows="2" placeholder="Describe damage, missing sheets, water ingress, or pre-storm state..." maxlength="500"></textarea>
+            </label>
+
+            <div class="gps-status-row">
+              <span id="damage-gps-status" class="muted">GPS: Checking...</span>
+              <button id="damage-gps-refresh-btn" type="button" class="btn btn-ghost btn-sm">Refresh GPS</button>
+            </div>
+
+            <div class="form-actions">
+              <button id="save-damage-btn" type="submit" class="btn btn-primary">Save Entry Offline</button>
+              <button id="cancel-damage-btn" type="button" class="btn btn-ghost">Cancel</button>
+            </div>
+          </form>
+
+          <div id="damage-gallery" class="damage-gallery"></div>
+        </div>
+
+        <!-- 3. One-Tap Insurance Claim Exporter -->
+        <div class="card">
+          <h2 class="section-title">One-Tap Insurance Claim Exporter</h2>
+          <p class="muted">Generates offline PDF report &amp; ZIP evidence bundle with zero internet</p>
+
+          <div class="stack-form">
+            <label class="field-group">
+              <span class="field-label">Property Address</span>
+              <input id="claim-address-input" type="text" placeholder="e.g. 14 Mitchell St, Darwin NT 0800" maxlength="140" autocomplete="street-address">
+            </label>
+            <label class="field-group">
+              <span class="field-label">Insurance Policy Number</span>
+              <input id="claim-policy-input" type="text" placeholder="e.g. POL-12345678" maxlength="60" autocomplete="off">
+            </label>
+          </div>
+
+          <div class="export-actions">
+            <button id="export-pdf-btn" type="button" class="btn btn-primary">
+              Download Insurance Claim PDF
+            </button>
+            <button id="export-zip-btn" type="button" class="btn btn-ghost">
+              Download Full Evidence ZIP
+            </button>
+          </div>
+
+          <div class="storage-footer">
+            <p id="recovery-storage-info" class="muted">Calculating local IndexedDB usage...</p>
+            <button id="clear-recovery-btn" type="button" class="btn btn-danger-outline btn-sm">
+              Clear All Recovery Data
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Primary sections">
+      <button id="nav-prep" type="button" class="nav-btn active" data-tab="prep">
+        <span class="nav-icon" aria-hidden="true">&#9745;</span>
+        <span>Checklists</span>
+      </button>
+      <button id="nav-calc" type="button" class="nav-btn" data-tab="calc">
+        <span class="nav-icon" aria-hidden="true">&#9878;</span>
+        <span>Supply Calc</span>
+      </button>
+      <button id="nav-storm" type="button" class="nav-btn" data-tab="storm">
+        <span class="nav-icon" aria-hidden="true">&#9888;</span>
+        <span>Storm Mode</span>
+      </button>
+      <button id="nav-log" type="button" class="nav-btn" data-tab="log">
+        <span class="nav-icon" aria-hidden="true">&#9998;</span>
+        <span>Log &amp; Notes</span>
+      </button>
+      <button id="nav-recovery" type="button" class="nav-btn" data-tab="recovery">
+        <span class="nav-icon" aria-hidden="true">&#128247;</span>
+        <span>Recovery &amp; Claims</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Full-screen Flashlight Overlay -->
+  <div id="flashlight-overlay" class="flashlight-overlay" hidden role="dialog" aria-modal="true" aria-label="Screen flashlight">
+    <div class="flashlight-hud">
+      <span id="flashlight-mode-label" class="flashlight-label">RED NIGHT LIGHT</span>
+      <div class="flashlight-hud-actions">
+        <button id="flashlight-switch-btn" type="button" class="btn btn-overlay">Switch Color</button>
+        <button id="flashlight-close-btn" type="button" class="btn btn-overlay btn-overlay-close">Turn Off</button>
+      </div>
+      <p class="flashlight-hint">Tap anywhere on screen to hide/show controls</p>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="./vendor/jspdf.umd.min.js"></script>
+  <script src="./vendor/jszip.min.js"></script>
+  <script src="./app.js"></script>
+  <script src="./recovery.js"></script>
+</body>
+</html>
